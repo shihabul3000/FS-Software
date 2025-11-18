@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property, Plant and Equipment - Editable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .container {
+            background-color: white;
+            padding: 0;
+            overflow-x: auto;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background-color: #d3d3d3;
+            border: 2px solid #000080;
+            border-bottom: none;
+        }
+
+        .company-name,
+        .address,
+        .title-row,
+        .date-row {
+            padding: 8px 10px;
+            font-size: 14px;
+            border-bottom: 1px solid #000;
+        }
+
+        .company-name {
+            font-weight: bold;
+        }
+
+        .address {
+            font-size: 12px;
+        }
+
+        .title-row {
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .date-row {
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .editable {
+            background-color: #fffacd;
+            border: 1px dashed #ccc;
+            padding: 4px;
+            min-width: 50px;
+            display: inline-block;
+            cursor: text;
+        }
+
+        .editable:hover {
+            background-color: #fff9c4;
+        }
+
+        .editable:focus {
+            outline: 2px solid #4CAF50;
+            background-color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #000080;
+            font-size: 11px;
+        }
+
+        th,
+        td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            text-align: center;
+            white-space: nowrap;
+            overflow: visible;
+        }
+
+        th {
+            background-color: #d3d3d3;
+            font-weight: bold;
+        }
+
+        .main-header {
+            background-color: #d3d3d3;
+            font-weight: bold;
+        }
+
+        .sub-header {
+            background-color: #e8e8e8;
+            font-size: 10px;
+        }
+
+        .row-header {
+            text-align: left;
+            font-weight: normal;
+            padding-left: 10px;
+        }
+
+        .number-cell {
+            text-align: right;
+            padding-right: 10px;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .input-cell {
+            background-color: #f0f8ff;
+            padding: 2px;
+        }
+
+        .input-cell input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: right;
+            padding: 4px;
+            font-size: 11px;
+            min-width: 70px;
+            color: #000;
+        }
+
+        .input-cell input:focus {
+            outline: 2px solid #4CAF50;
+            background-color: white;
+        }
+
+        .input-cell input::placeholder {
+            color: #999;
+        }
+
+        .input-cell-left input {
+            text-align: left;
+        }
+
+        .input-cell-left select {
+            text-align: left;
+        }
+
+        .dropdown-input {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 4px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .dropdown-input:focus {
+            outline: 2px solid #4CAF50;
+            background-color: white;
+        }
+
+        .dropdown-input option {
+            background-color: white;
+            color: black;
+            padding: 5px;
+        }
+
+        .calculated {
+            background-color: #e8f5e9;
+            font-weight: bold;
+            white-space: nowrap;
+            min-width: 80px;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #f0f0f0;
+        }
+
+        .previous-year-row {
+            background-color: #f8f8f8;
+        }
+
+        .breakdown-section {
+            border-top: 2px solid #000;
+        }
+
+        .breakdown-row td {
+            border: none;
+            border-right: 1px solid #000;
+            padding: 4px 10px;
+        }
+
+        .center-cell {
+            text-align: center;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 2px 8px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+
+        .delete-btn:hover {
+            background-color: #d32f2f;
+        }
+
+        @media print {
+
+            .controls,
+            .btn-group,
+            .delete-btn {
+                display: none;
+            }
+
+            .editable {
+                background-color: transparent;
+                border: none;
+            }
+
+            .input-cell {
+                background-color: transparent;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <h3>📋 Company Information</h3>
+        <div class="form-group">
+            <label>Company Name:</label>
+            <input type="text" id="companyName" value="INNOVATIVED FOOD & AGRO PRODUCTS (PVT.) LTD">
+        </div>
+        <div class="form-group">
+            <label>Address:</label>
+            <input type="text" id="companyAddress"
+                value="2/3 Roy Ishwar Chandra Lane Shil Bahadur Street, Chackbazar, Dhaka, PO : 1211">
+        </div>
+        <div class="form-group">
+            <label>Report Title:</label>
+            <input type="text" id="reportTitle" value="Property, plant and equipment">
+        </div>
+        <div class="form-group">
+            <label>Annexure:</label>
+            <input type="text" id="annexure" value="Annexure A">
+        </div>
+        <div class="form-group">
+            <label>As at Date:</label>
+            <input type="text" id="asAtDate" value="30 June 2025">
+        </div>
+        <div class="form-group">
+            <label>Financial Year Start:</label>
+            <input type="text" id="yearStart" value="01 Jul 24">
+        </div>
+        <div class="form-group">
+            <label>Financial Year End:</label>
+            <input type="text" id="yearEnd" value="30 June 25">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="addRow()">➕ Add Asset Row</button>
+            <button class="btn btn-secondary" onclick="calculateAll()">🔄 Calculate All</button>
+            <button class="btn btn-secondary" onclick="updateHeaders()">💾 Update Headers</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="company-name" id="displayCompanyName">INNOVATIVED FOOD & AGRO PRODUCTS (PVT.) LTD</div>
+            <div class="address" id="displayAddress">2/3 Roy Ishwar Chandra Lane Shil Bahadur Street, Chackbazar, Dhaka,
+                PO : 1211</div>
+            <div class="title-row">
+                <span id="displayTitle">Property, plant and equipment</span>
+                <span id="displayAnnexure">Annexure A</span>
+            </div>
+            <div class="date-row">As at <span id="displayAsAtDate">30 June 2025</span></div>
+        </div>
+
+        <table id="ppeTable">
+            <thead>
+                <tr class="main-header">
+                    <th rowspan="3">SI</th>
+                    <th rowspan="3">Particulars</th>
+                    <th rowspan="3">as per company's<br>statement heads</th>
+                    <th colspan="4">Costs</th>
+                    <th colspan="5">Accumulated depreciation and impairment</th>
+                    <th colspan="2">W.D.V</th>
+                    <th rowspan="3">Action</th>
+                </tr>
+                <tr class="main-header">
+                    <th rowspan="2">Balance at<br><span class="year-start">01 Jul 24</span></th>
+                    <th rowspan="2">Addition for<br>the year</th>
+                    <th rowspan="2">Disposal/<br>Adjustment</th>
+                    <th rowspan="2">Total<br><span class="year-end">30 June 25</span></th>
+                    <th rowspan="2">Rate</th>
+                    <th rowspan="2">Balance at<br><span class="year-start">01 Jul 24</span></th>
+                    <th rowspan="2">Charged for<br>the year</th>
+                    <th rowspan="2">Adjustment</th>
+                    <th rowspan="2">Total<br><span class="year-end">30 June 25</span></th>
+                    <th rowspan="2"><span class="year-end">30 June 25</span></th>
+                    <th rowspan="2"><span class="year-start">01 Jul 24</span></th>
+                </tr>
+
+            </thead>
+            <tbody id="dataRows">
+                <!-- Rows will be added dynamically -->
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3" style="text-align: center; font-weight: bold;">At <span class="year-end">30 June
+                            2025</span></td>
+                    <td class="number-cell calculated" id="totalCostOpening">0</td>
+                    <td class="number-cell calculated" id="totalCostAddition">0</td>
+                    <td class="number-cell calculated" id="totalCostDisposal">0</td>
+                    <td class="number-cell calculated" id="totalCostClosing">0</td>
+                    <td></td>
+                    <td class="number-cell calculated" id="totalDepOpening">0</td>
+                    <td class="number-cell calculated" id="totalDepCharged">0</td>
+                    <td class="number-cell calculated" id="totalDepAdjustment">0</td>
+                    <td class="number-cell calculated" id="totalDepClosing">0</td>
+                    <td class="number-cell calculated" id="totalWDVCurrent">0</td>
+                    <td class="number-cell calculated" id="totalWDVPrevious">0</td>
+                    <td></td>
+                </tr>
+                <tr class="previous-year-row">
+                    <td colspan="3" style="text-align: center; font-weight: bold;">At <span class="year-start">01 Jul
+                            24</span></td>
+                    <td class="input-cell"><input type="text" id="prevCostOpening" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevCostAddition" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevCostDisposal" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="number-cell calculated" id="prevCostClosing">-</td>
+                    <td class="center-cell">-</td>
+                    <td class="input-cell"><input type="text" id="prevDepOpening" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevDepCharged" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevDepAdjustment" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="number-cell calculated" id="prevDepClosing">-</td>
+                    <td class="number-cell calculated" id="prevWDVCurrent">-</td>
+                    <td class="number-cell calculated" id="prevWDVPrevious">-</td>
+                    <td></td>
+                </tr>
+                <tr class="breakdown-section">
+                    <td colspan="15" style="padding: 0;">
+                        <table style="width: 100%; border: none;">
+                            <tr class="breakdown-row">
+                                <td style="width: 70%; text-align: right; border-left: none;">
+                                    <input type="text" id="breakdown1Label" value="Cost of sales"
+                                        style="border: none; text-align: right; width: 200px; background: transparent;">
+                                </td>
+                                <td style="width: 5%; text-align: center;">▶</td>
+                                <td style="width: 25%; text-align: right; padding-right: 20px;" class="calculated"
+                                    id="breakdown1Value">0</td>
+                            </tr>
+                            <tr class="breakdown-row">
+                                <td style="text-align: right; border-left: none;">
+                                    <input type="text" id="breakdown2Label" value="Administrative expense"
+                                        style="border: none; text-align: right; width: 200px; background: transparent;">
+                                </td>
+                                <td style="text-align: center;">▶</td>
+                                <td style="text-align: right; padding-right: 20px;" class="calculated"
+                                    id="breakdown2Value">0</td>
+                            </tr>
+                            <tr class="breakdown-row">
+                                <td style="border-left: none; border-bottom: none;"></td>
+                                <td style="border-bottom: none;"></td>
+                                <td style="text-align: right; padding-right: 20px; border-top: 1px solid #000; font-weight: bold; border-bottom: none;"
+                                    class="calculated" id="breakdownTotal">0</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <script>
+        let rowCounter = 0;
+        let assets = [
+            { particular: "Buildings", statementHead: "Buildings", costOpening: '', costAddition: '', costDisposal: '', rate: '', depOpening: '', depCharged: '', depAdjustment: '' },
+            { particular: "Machinery", statementHead: "Plant & machineries", costOpening: '', costAddition: '', costDisposal: '', rate: '', depOpening: '', depCharged: '', depAdjustment: '' },
+            { particular: "Furniture and fixtures", statementHead: "Furniture & Fixture", costOpening: '', costAddition: '', costDisposal: '', rate: '', depOpening: '', depCharged: '', depAdjustment: '' },
+            { particular: "Office equipment", statementHead: "Office equipment", costOpening: '', costAddition: '', costDisposal: '', rate: '', depOpening: '', depCharged: '', depAdjustment: '' }
+        ];
+
+        // Predefined asset types for dropdown
+        const assetTypes = [
+            "Land",
+            "Land (freehold)",
+            "Land (leasehold)",
+            "Land (mortgaged)",
+            "Buildings",
+            "Machinery",
+            "Ships",
+            "Aircraft",
+            "Motor vehicles",
+            "Furniture and fixtures",
+            "Office equipment",
+            "Bearer plants",
+            "Low value assets (LVA)",
+            "Assets under construction (AUC)"
+        ];
+
+        function updateRateDisplay(input) {
+            let value = input.value.replace(/%/g, '').replace(/,/g, '');
+            if (value && value !== '' && value !== '0' && !isNaN(value)) {
+                input.value = parseFloat(value) + '%';
+            } else if (value === '0' || value === '') {
+                input.value = '';
+            }
+        }
+
+        function formatNumber(input) {
+            let value = input.value.replace(/,/g, '');
+
+            // Check if this is a rate field
+            if (input.getAttribute('data-field') === 'rate') {
+                // Remove % sign if present
+                value = value.replace(/%/g, '');
+                if (!isNaN(value) && value !== '') {
+                    input.value = value; // Store just the number
+                }
+                return;
+            }
+
+            if (!isNaN(value) && value !== '') {
+                // Store the actual numeric value
+                input.value = value;
+            }
+            // If value is 0 or empty, show placeholder effect
+            if (value === '0' || value === '') {
+                input.style.color = '#999';
+            } else {
+                input.style.color = '#000';
+            }
+        }
+
+        function formatRateDisplay(value) {
+            if (!value || value === '' || value === '0' || value === 0) return '0%';
+            return parseFloat(value) + '%';
+        }
+
+        function formatDisplay(num) {
+            if (num === 0 || num === '0' || num === '' || num === null || num === undefined) return '-';
+            const value = parseFloat(num);
+            if (isNaN(value) || value === 0) return '-';
+            if (value < 0) {
+                return '(' + Math.abs(value).toLocaleString('en-US') + ')';
+            }
+            return value.toLocaleString('en-US');
+        }
+
+        function parseValue(input) {
+            if (!input || input === '' || input === '-') return 0;
+            let value = typeof input === 'string' ? input.replace(/,/g, '').replace(/%/g, '') : input;
+            return parseFloat(value) || 0;
+        }
+
+        function addRow(asset = null) {
+            const tbody = document.getElementById('dataRows');
+            const rowNum = tbody.children.length + 1;
+
+            // Build dropdown options
+            let dropdownOptions = '<option value="">Select asset type</option>';
+            assetTypes.forEach(type => {
+                const selected = (asset && asset.particular === type) ? 'selected' : '';
+                dropdownOptions += `<option value="${type}" ${selected}>${type}</option>`;
+            });
+
+            const row = document.createElement('tr');
+            row.id = `row-${rowCounter}`;
+            row.innerHTML = `
+                <td class="center-cell">${rowNum}</td>
+                <td class="input-cell input-cell-left">
+                    <select data-field="particular" class="dropdown-input">
+                        ${dropdownOptions}
+                    </select>
+                </td>
+                <td class="input-cell input-cell-left"><input type="text" data-field="statementHead" value="${asset ? asset.statementHead : ''}" placeholder="Enter head" style="text-align: left;"></td>
+                <td class="input-cell"><input type="text" data-field="costOpening" value="${asset && asset.costOpening !== '' ? asset.costOpening : ''}" placeholder="-" oninput="formatNumber(this); calculateRow(${rowCounter}); calculateAll()"></td>
+                <td class="input-cell"><input type="text" data-field="costAddition" value="${asset && asset.costAddition !== '' ? asset.costAddition : ''}" placeholder="-" oninput="formatNumber(this); calculateRow(${rowCounter}); calculateAll()"></td>
+                <td class="input-cell"><input type="text" data-field="costDisposal" value="${asset && asset.costDisposal !== '' ? asset.costDisposal : ''}" placeholder="-" oninput="formatNumber(this); calculateRow(${rowCounter}); calculateAll()"></td>
+                <td class="number-cell calculated" data-field="costClosing">-</td>
+                <td class="input-cell"><input type="text" data-field="rate" value="${asset ? asset.rate : ''}" placeholder="0%" oninput="formatNumber(this); updateRateDisplay(this); calculateRow(${rowCounter}); calculateAll()" onblur="updateRateDisplay(this)" style="text-align: center;"></td>
+                <td class="input-cell"><input type="text" data-field="depOpening" value="${asset && asset.depOpening !== '' ? asset.depOpening : ''}" placeholder="-" oninput="formatNumber(this); calculateRow(${rowCounter}); calculateAll()"></td>
+                <td class="input-cell"><input type="text" data-field="depCharged" value="${asset && asset.depCharged !== '' ? asset.depCharged : ''}" placeholder="-" readonly style="background-color: #e8f5e9; cursor: not-allowed;" title="Auto-calculated using Reducing Balance Method"></td>
+                <td class="input-cell"><input type="text" data-field="depAdjustment" value="${asset && asset.depAdjustment !== '' ? asset.depAdjustment : ''}" placeholder="-" oninput="formatNumber(this); calculateRow(${rowCounter}); calculateAll()"></td>
+                <td class="number-cell calculated" data-field="depClosing">-</td>
+                <td class="number-cell calculated" data-field="wdvCurrent">-</td>
+                <td class="number-cell calculated" data-field="wdvPrevious">-</td>
+                <td class="center-cell"><button class="delete-btn" onclick="deleteRow(${rowCounter})">Delete</button></td>
+            `;
+
+            tbody.appendChild(row);
+            rowCounter++;
+            calculateRow(rowCounter - 1);
+            calculateAll();
+        }
+
+        function deleteRow(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (row) {
+                row.remove();
+                renumberRows();
+                calculateAll();
+            }
+        }
+
+        function renumberRows() {
+            const tbody = document.getElementById('dataRows');
+            const rows = tbody.children;
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].children[0].textContent = i + 1;
+            }
+        }
+
+        function calculateRow(id) {
+            const row = document.getElementById(`row-${id}`);
+            if (!row) return;
+
+            const inputs = row.querySelectorAll('input');
+            const values = {};
+
+            inputs.forEach(input => {
+                const field = input.getAttribute('data-field');
+                if (field) {
+                    values[field] = parseValue(input.value);
+                }
+            });
+
+            // Calculate Cost Closing = Opening + Addition - Disposal
+            const costClosing = values.costOpening + values.costAddition - values.costDisposal;
+            row.querySelector('[data-field="costClosing"]').textContent = formatDisplay(costClosing);
+
+            // Calculate WDV at start of year (Opening Cost - Opening Accumulated Depreciation)
+            const wdvStartOfYear = values.costOpening - values.depOpening;
+
+            // AUTO-CALCULATE Depreciation using Reducing Balance Method
+            // Formula: Depreciation = WDV at Start × Rate%
+            // Only calculate if WDV at start is POSITIVE and Rate > 0
+            let depCharged = 0;
+
+            if (values.rate > 0 && wdvStartOfYear > 0) {
+                // Calculate depreciation on opening WDV (before any additions/disposals)
+                depCharged = Math.round(wdvStartOfYear * (values.rate / 100));
+            }
+            // If WDV is negative or zero, or rate = 0%: no depreciation charged
+
+            // Update the depCharged input field with calculated value
+            const depChargedInput = row.querySelector('[data-field="depCharged"]');
+            if (depChargedInput) {
+                depChargedInput.value = depCharged > 0 ? depCharged : '';
+                values.depCharged = depCharged;
+            }
+
+            // Calculate Depreciation Closing
+            // IMPORTANT: Adjustment is ADDED (not subtracted) when removing accumulated dep on disposal
+            // Formula: Dep Closing = Opening + Charged + Adjustment
+            const depClosing = values.depOpening + depCharged + values.depAdjustment;
+            row.querySelector('[data-field="depClosing"]').textContent = formatDisplay(depClosing);
+
+            // Calculate WDV Current = Cost Closing - Dep Closing
+            const wdvCurrent = costClosing - depClosing;
+            row.querySelector('[data-field="wdvCurrent"]').textContent = formatDisplay(wdvCurrent);
+
+            // Calculate WDV Previous (at start of year) = Cost Opening - Dep Opening  
+            const wdvPrevious = values.costOpening - values.depOpening;
+            row.querySelector('[data-field="wdvPrevious"]').textContent = formatDisplay(wdvPrevious);
+        }
+
+        function calculateAll() {
+            const tbody = document.getElementById('dataRows');
+            const rows = tbody.children;
+
+            let totals = {
+                costOpening: 0, costAddition: 0, costDisposal: 0, costClosing: 0,
+                depOpening: 0, depCharged: 0, depAdjustment: 0, depClosing: 0,
+                wdvCurrent: 0, wdvPrevious: 0
+            };
+
+            // Calculate row totals
+            for (let row of rows) {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach(input => {
+                    const field = input.getAttribute('data-field');
+                    if (field && totals.hasOwnProperty(field)) {
+                        totals[field] += parseValue(input.value);
+                    }
+                });
+
+                const costClosing = parseValue(row.querySelector('[data-field="costClosing"]').textContent.replace(/,/g, ''));
+                const depClosing = parseValue(row.querySelector('[data-field="depClosing"]').textContent.replace(/,/g, ''));
+                const wdvCurrent = parseValue(row.querySelector('[data-field="wdvCurrent"]').textContent.replace(/,/g, ''));
+                const wdvPrevious = parseValue(row.querySelector('[data-field="wdvPrevious"]').textContent.replace(/,/g, ''));
+
+                totals.costClosing += costClosing;
+                totals.depClosing += depClosing;
+                totals.wdvCurrent += wdvCurrent;
+                totals.wdvPrevious += wdvPrevious;
+            }
+
+            // Update current year totals
+            document.getElementById('totalCostOpening').textContent = formatDisplay(totals.costOpening);
+            document.getElementById('totalCostAddition').textContent = formatDisplay(totals.costAddition);
+            document.getElementById('totalCostDisposal').textContent = formatDisplay(totals.costDisposal);
+            document.getElementById('totalCostClosing').textContent = formatDisplay(totals.costClosing);
+            document.getElementById('totalDepOpening').textContent = formatDisplay(totals.depOpening);
+            document.getElementById('totalDepCharged').textContent = formatDisplay(totals.depCharged);
+            document.getElementById('totalDepAdjustment').textContent = formatDisplay(totals.depAdjustment);
+            document.getElementById('totalDepClosing').textContent = formatDisplay(totals.depClosing);
+            document.getElementById('totalWDVCurrent').textContent = formatDisplay(totals.wdvCurrent);
+            document.getElementById('totalWDVPrevious').textContent = formatDisplay(totals.wdvPrevious);
+
+            // Calculate previous year totals
+            const prevCostOpening = parseValue(document.getElementById('prevCostOpening').value);
+            const prevCostAddition = parseValue(document.getElementById('prevCostAddition').value);
+            const prevCostDisposal = parseValue(document.getElementById('prevCostDisposal').value);
+            const prevCostClosing = prevCostOpening + prevCostAddition - prevCostDisposal;
+
+            const prevDepOpening = parseValue(document.getElementById('prevDepOpening').value);
+            const prevDepCharged = parseValue(document.getElementById('prevDepCharged').value);
+            const prevDepAdjustment = parseValue(document.getElementById('prevDepAdjustment').value);
+
+            // IMPORTANT: Previous year closing should match current year opening!
+            // Formula: Dep Closing = Opening + Charged + Adjustment
+            const prevDepClosing = prevDepOpening + prevDepCharged + prevDepAdjustment;
+
+            // WDV Current Year (30 June 2024) = Cost Closing - Dep Closing (AUTO-CALCULATED)
+            const prevWDVCurrent = prevCostClosing - prevDepClosing;
+
+            // WDV Previous Year (01 Jul 2023) = Cost Opening - Dep Opening (AUTO-CALCULATED)
+            const prevWDVPrevious = prevCostOpening - prevDepOpening;
+
+            document.getElementById('prevCostClosing').textContent = formatDisplay(prevCostClosing);
+            document.getElementById('prevDepClosing').textContent = formatDisplay(prevDepClosing);
+            document.getElementById('prevWDVCurrent').textContent = formatDisplay(prevWDVCurrent);
+            document.getElementById('prevWDVPrevious').textContent = formatDisplay(prevWDVPrevious);
+
+            // Calculate breakdown
+            // This should be user-defined or calculated based on asset classification
+            // For now, using the total depreciation charged
+            const totalDepChargedValue = totals.depCharged;
+
+            // Default split: You can modify this logic based on your needs
+            // Example: 70% to cost of services, 30% to admin (but can be negative)
+            const breakdown1 = Math.round(totalDepChargedValue * 0.7);
+            const breakdown2 = totalDepChargedValue - breakdown1;
+
+            document.getElementById('breakdown1Value').textContent = formatDisplay(breakdown1);
+            document.getElementById('breakdown2Value').textContent = formatDisplay(breakdown2);
+            document.getElementById('breakdownTotal').textContent = formatDisplay(totalDepChargedValue);
+        }
+
+        function updateHeaders() {
+            document.getElementById('displayCompanyName').textContent = document.getElementById('companyName').value;
+            document.getElementById('displayAddress').textContent = document.getElementById('companyAddress').value;
+            document.getElementById('displayTitle').textContent = document.getElementById('reportTitle').value;
+            document.getElementById('displayAnnexure').textContent = document.getElementById('annexure').value;
+            document.getElementById('displayAsAtDate').textContent = document.getElementById('asAtDate').value;
+
+            const yearStart = document.getElementById('yearStart').value;
+            const yearEnd = document.getElementById('yearEnd').value;
+
+            document.querySelectorAll('.year-start').forEach(el => el.textContent = yearStart);
+            document.querySelectorAll('.year-end').forEach(el => el.textContent = yearEnd);
+
+            alert('✅ Headers updated successfully!');
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Are you sure you want to clear all data? This cannot be undone.')) {
+                document.getElementById('dataRows').innerHTML = '';
+                rowCounter = 0;
+                calculateAll();
+                alert('✅ All data cleared!');
+            }
+        }
+
+        // Initialize with sample data
+        window.onload = function () {
+            assets.forEach(asset => addRow(asset));
+            updateHeaders();
+        };
+    </script>
+</body>
+
+</html>

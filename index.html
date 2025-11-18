@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=3.0">
+    <title>Property, Plant and Equipment - Editable</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="controls">
+        <h3>📋 Company Information</h3>
+        <div class="form-group">
+            <label>Company Name:</label>
+            <input type="text" id="companyName" value="">
+        </div>
+        <div class="form-group">
+            <label>Address:</label>
+            <input type="text" id="companyAddress" value="">
+        </div>
+        <div class="form-group">
+            <label>Report Title:</label>
+            <input type="text" id="reportTitle" value="Property, plant and equipment">
+        </div>
+        <div class="form-group">
+            <label>Annexure:</label>
+            <input type="text" id="annexure" value="Annexure A">
+        </div>
+        <div class="form-group">
+            <label>As at Date:</label>
+            <input type="text" id="asAtDate" value="30 June 2025">
+        </div>
+        <div class="form-group">
+            <label>Financial Year Start:</label>
+            <input type="text" id="yearStart" value="01 Jul 24">
+        </div>
+        <div class="form-group">
+            <label>Financial Year End:</label>
+            <input type="text" id="yearEnd" value="30 June 25">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="addRow()">➕ Add Asset Row</button>
+            <button class="btn btn-secondary" onclick="calculateAll()">🔄 Calculate All</button>
+            <button class="btn btn-secondary" onclick="updateHeaders()">💾 Update Headers</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="company-name" id="displayCompanyName"></div>
+            <div class="address" id="displayAddress"></div>
+            <div class="title-row">
+                <span id="displayTitle">Property, plant and equipment</span>
+                <span id="displayAnnexure">Annexure A</span>
+            </div>
+            <div class="date-row">As at <span id="displayAsAtDate">30 June 2025</span></div>
+        </div>
+
+        <table id="ppeTable">
+            <thead>
+                <tr class="main-header">
+                    <th class="resizable" rowspan="3" style="width: 40px;">SI<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="3" style="width: 150px;">Particulars<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="3" style="width: 150px;">as per company's<br>statement heads<div class="resizer"></div></th>
+                    <th colspan="4">Costs</th>
+                    <th colspan="5">Accumulated depreciation and impairment</th>
+                    <th colspan="2">W.D.V</th>
+                    <th rowspan="3" style="width: 80px;">Action</th>
+                </tr>
+                <tr class="main-header">
+                    <th class="resizable" rowspan="2" style="width: 100px;">Balance at<br><span class="year-start">01 Jul 24</span><div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Addition for<br>the year<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Disposal/<br>Adjustment<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Total<br><span class="year-end">30 June 25</span><div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 60px;">Rate<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Balance at<br><span class="year-start">01 Jul 24</span><div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Charged for<br>the year<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Adjustment<div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;">Total<br><span class="year-end">30 June 25</span><div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;"><span class="year-end">30 June 25</span><div class="resizer"></div></th>
+                    <th class="resizable" rowspan="2" style="width: 100px;"><span class="year-start">01 Jul 24</span><div class="resizer"></div></th>
+                </tr>
+                
+            </thead>
+            <tbody id="dataRows">
+                <!-- Rows will be added dynamically -->
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="3" style="text-align: center; font-weight: bold;">At <span class="year-end">30 June
+                            2025</span></td>
+                    <td class="number-cell calculated" id="totalCostOpening">0</td>
+                    <td class="number-cell calculated" id="totalCostAddition">0</td>
+                    <td class="number-cell calculated" id="totalCostDisposal">0</td>
+                    <td class="number-cell calculated" id="totalCostClosing">0</td>
+                    <td></td>
+                    <td class="number-cell calculated" id="totalDepOpening">0</td>
+                    <td class="number-cell calculated" id="totalDepCharged">0</td>
+                    <td class="number-cell calculated" id="totalDepAdjustment">0</td>
+                    <td class="number-cell calculated" id="totalDepClosing">0</td>
+                    <td class="number-cell calculated" id="totalWDVCurrent">0</td>
+                    <td class="number-cell calculated" id="totalWDVPrevious">0</td>
+                    <td></td>
+                </tr>
+                <tr class="previous-year-row">
+                    <td colspan="3" style="text-align: center; font-weight: bold;">At <span class="year-start">01 Jul
+                            24</span></td>
+                    <td class="input-cell"><input type="text" id="prevCostOpening" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevCostAddition" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevCostDisposal" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="number-cell calculated" id="prevCostClosing">-</td>
+                    <td class="center-cell">-</td>
+                    <td class="input-cell"><input type="text" id="prevDepOpening" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevDepCharged" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="input-cell"><input type="text" id="prevDepAdjustment" value="" placeholder="-"
+                            oninput="formatNumber(this); calculateAll()"></td>
+                    <td class="number-cell calculated" id="prevDepClosing">-</td>
+                    <td class="number-cell calculated" id="prevWDVCurrent">-</td>
+                    <td class="number-cell calculated" id="prevWDVPrevious">-</td>
+                    <td></td>
+                </tr>
+                <tr class="breakdown-section">
+                    <td colspan="15" style="padding: 0;">
+                        <table class="breakdown-table">
+                            <tr class="breakdown-row">
+                                <td class="breakdown-label">
+                                    <input type="text" id="breakdown1Label" value="Cost of sales" class="breakdown-label-input">
+                                </td>
+                                <td class="breakdown-arrow">▶</td>
+                                <td class="breakdown-value calculated" id="breakdown1Value">0</td>
+                            </tr>
+                            <tr class="breakdown-row">
+                                <td class="breakdown-label">
+                                    <input type="text" id="breakdown2Label" value="Administrative expense" class="breakdown-label-input">
+                                </td>
+                                <td class="breakdown-arrow">▶</td>
+                                <td class="breakdown-value">
+                                    <input type="text" id="breakdown2Input" value="0" placeholder="-" 
+                                           oninput="formatNumber(this); calculateBreakdown()" 
+                                           onblur="updateAdminDisplay()"
+                                           onfocus="showRawValue(this)"
+                                           class="breakdown-input">
+                                </td>
+                            </tr>
+                            <tr class="breakdown-row">
+                                <td class="breakdown-label"></td>
+                                <td class="breakdown-arrow"></td>
+                                <td class="breakdown-total calculated" id="breakdownTotal">0</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
